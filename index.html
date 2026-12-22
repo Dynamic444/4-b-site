@@ -202,6 +202,23 @@
             </section>
 
             <!-- Порожній стан пошуку -->
+<section class="note-card p-4 my-8"><h2 class="font-hand text-4xl font-bold mb-3">Чат класу</h2>
+<div class="flex flex-wrap gap-2 mb-3"><select id="chat-room" aria-label="Обрати" class="input-sketch flex-1 min-w-0 px-3 py-2 text-sm font-bold"></select>
+<button id="chat-new" type="button" class="btn-sketch bg-yellow-300 px-4 py-2 text-sm font-bold">+ Новий чат</button>
+<button id="chat-del" type="button" class="btn-sketch bg-red-100 px-3 py-2 text-sm font-bold">Видалити (адмін)</button></div>
+<div id="chat-list" class="overflow-y-auto space-y-3 text-sm break-words mb-3 p-3 bg-blue-50 border-2 border-gray-900 rounded-xl" style="height:65vh"></div>
+<form id="chat-form" class="flex items-center gap-2">
+<label class="btn-sketch bg-yellow-200 px-3 py-2 cursor-pointer" title="Прикріпити файл">📎<input id="chat-file" type="file" class="hidden"></label>
+<input id="chat-input" maxlength="500" placeholder="Повідомлення…" autocomplete="off" class="input-sketch flex-1 min-w-0 px-3 py-2 text-sm">
+<button id="chat-call" type="button" class="btn-sketch bg-blue-200 px-3 py-2" title="Почати дзвінок">📞</button><button id="chat-send" class="btn-sketch bg-green-300 px-4 py-2 text-sm font-bold">Надіслати</button></form>
+<p id="chat-file-name" class="text-xs text-gray-600 mt-1"></p></section>
+<section class="note-card p-5 my-8"><h2 class="font-hand text-4xl font-bold mb-3">Спільна дошка</h2>
+<div class="flex flex-wrap gap-2 mb-3"><select id="board-room" aria-label="Обрати" class="input-sketch flex-1 min-w-0 px-3 py-2 text-sm font-bold"></select>
+<button id="board-new" type="button" class="btn-sketch bg-yellow-300 px-4 py-2 text-sm font-bold">+ Нова дошка</button>
+<button id="board-del" type="button" class="btn-sketch bg-red-100 px-3 py-2 text-sm font-bold">Видалити (адмін)</button></div>
+<div class="flex flex-wrap items-center gap-3 mb-3 text-sm font-bold"><select id="board-tool" aria-label="Інструмент" class="input-sketch px-2 py-1"><option value="pen">✏️ Олівець</option><option value="line">Лінія</option><option value="arrow">➡ Стрілка</option><option value="rect">▭ Прямокутник</option><option value="circle">◯ Коло</option><option value="text">Текст</option><option value="image">🖼 Фото</option></select>
+<label class="btn-sketch bg-yellow-200 px-3 py-1 cursor-pointer">🖼 Додати фото<input id="board-image" type="file" accept="image/*" class="hidden"></label><label>Колір <input id="board-color" type="color" value="#1f2937"></label><label>Товщина <input id="board-size" type="range" min="2" max="30" value="4"></label><button id="board-clear" type="button" class="btn-sketch bg-red-100 px-3 py-1">Очистити (адмін)</button></div>
+<div style="position:relative;overflow:hidden"><canvas id="board" width="1000" height="600" class="w-full bg-white border-2 border-gray-900 rounded-xl cursor-crosshair" style="touch-action:none"></canvas><canvas id="preview" width="1000" height="600" style="position:absolute;top:0;left:0;width:100%;pointer-events:none"></canvas><div id="cursors" style="position:absolute;inset:0;pointer-events:none"></div></div></section>
             <div id="empty-state" class="modal-hidden text-center py-14">
                 <div class="text-5xl mb-3">🕵️</div>
                 <p class="font-hand text-3xl font-bold text-gray-800">Нікого не знайшли</p>
@@ -271,7 +288,9 @@
             <form id="profile-form" class="mt-4 space-y-3.5">
                 <!-- Вибір емодзі-наліпки -->
                 <div>
-                    <label class="block text-xs font-bold uppercase tracking-wide text-gray-600 mb-1.5">Твій стікер</label>
+                    <label class="block text-xs font-bold text-gray-600 mb-1.5">Своє фото</label>
+<input id="prof-photo" type="file" accept="image/*" class="input-sketch w-full px-3 py-1.5 text-xs mb-1"><label class="text-xs block mb-3"><input id="prof-photo-remove" type="checkbox"> прибрати фото</label>
+<label class="block text-xs font-bold uppercase tracking-wide text-gray-600 mb-1.5">Твій стікер</label>
                     <div id="emoji-picker" class="flex flex-wrap gap-2"></div>
                 </div>
 
@@ -367,7 +386,7 @@
                 </div>
                 <div>
                     <label for="post-photo-file" class="block text-sm font-bold text-gray-800 mb-1">Або вибрати фото з телефону/ПК</label>
-                    <input id="post-photo-file" type="file" accept="image/*" class="input-sketch w-full px-3 py-1.5 text-xs">
+                    <input id="post-photo-file" type="file" class="input-sketch w-full px-3 py-1.5 text-xs">
                 </div>
                 <div class="pt-2 flex items-center justify-end gap-3">
                     <button type="button" onclick="window.closeModal('post-modal')" class="btn-sketch bg-gray-100 hover:bg-gray-200 px-4 py-2 text-sm font-bold cursor-pointer">
@@ -411,12 +430,19 @@
     <!-- Повідомлення-тост -->
     <div id="toast" class="modal-hidden bg-gray-900 text-white text-sm font-semibold px-5 py-3 rounded-xl border-2 border-yellow-300 shadow-lg"></div>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
     <script type="module">
-        import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+        const { createClient } = window.supabase;
 
         const SUPABASE_URL = "https://ahlzterxprnarqhkfgem.supabase.co";
         const SUPABASE_KEY = "sb_publishable_FdbSmJ8foizceXY2cRg3lQ_3dDJvlWJ";
-        const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+        const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
+            global: {
+                // деякі вікна попереднього перегляду не вміють передавати об'єкт Headers
+                fetch: (url, { signal, headers, ...opts } = {}) =>
+                    window.fetch(String(url), { ...opts, headers: Object.fromEntries(new Headers(headers)) })
+            }
+        });
 
         const EMOJI_OPTIONS = ['😎', '🍒', '🛸', '🎧', '🔥', '🐱', '⚡', '🎨', '🍕', '👾', '🏀', '📚'];
         const BG_OPTIONS = ['#fef08a', '#fecdd3', '#bae6fd', '#e9d5ff', '#bbf7d0', '#fed7aa'];
@@ -660,6 +686,7 @@
                         name: c.name,
                         nickname: c.nickname,
                         emoji: c.emoji,
+                        photo: c.photo,
                         stickerBg: c.sticker_bg,
                         tilt: c.tilt,
                         subject: c.subject,
@@ -689,6 +716,7 @@
                 renderTelegramLink();
                 window.renderClassmates();
                 renderPostsFeed();
+                loadChat();
                 if (!document.getElementById('admin-modal').classList.contains('modal-hidden')) {
                     renderAdminUsers();
                 }
@@ -719,6 +747,8 @@
             const mine = realClassmates.find(c => c.id === editingTargetUser.uid);
             selectedEmoji = mine?.emoji || '😎';
             selectedStickerBg = mine?.stickerBg || '#fef08a';
+            document.getElementById('prof-photo').value = '';
+            document.getElementById('prof-photo-remove').checked = false;
             document.getElementById('prof-name').value = mine?.name || editingTargetUser.nick;
             document.getElementById('prof-nickname').value = mine?.nickname || '';
             document.getElementById('prof-subject').value = mine?.subject || '';
@@ -758,7 +788,7 @@
                             ${canDelete ? `<button onclick="window.deletePost('${escapeHtml(p.id)}')" class="text-xs font-bold text-red-700 hover:underline cursor-pointer">Видалити</button>` : ''}
                         </div>
                         <p class="text-sm text-gray-800 whitespace-pre-line">${escapeHtml(p.text)}</p>
-                        ${safePhoto ? `<img src="${escapeHtml(safePhoto)}" alt="Фото з класу" onerror="this.style.display='none'" class="w-full max-h-72 object-cover rounded-xl border-2 border-gray-900">` : ''}
+                        ${media(safePhoto)}
                     </article>
                 `;
             }).join('');
@@ -802,16 +832,13 @@
             const fileInput = document.getElementById('post-photo-file');
             if (!photoUrl && fileInput.files && fileInput.files[0]) {
                 const file = fileInput.files[0];
-                if (file.size > 650 * 1024) {
-                    showToast('Фото завелике (до 650 КБ) або встав посилання.');
-                    return;
-                }
-                photoUrl = await new Promise((resolve) => {
-                    const reader = new FileReader();
-                    reader.onload = () => resolve(String(reader.result || ''));
-                    reader.onerror = () => resolve('');
-                    reader.readAsDataURL(file);
-                });
+                if (file.size > 50 * 1024 * 1024) { showToast('Файл завеликий (до 50 МБ).'); return; }
+                showToast('Завантажую файл…');
+                const ext = (file.name.split('.').pop() || 'bin').replace(/[^a-z0-9]/gi, '').toLowerCase();
+                const path = Date.now() + '_' + Math.random().toString(36).slice(2, 8) + '.' + ext;
+                const up = await supabase.storage.from('files').upload(path, file);
+                if (up.error) { showToast('Не вдалося завантажити: ' + up.error.message); return; }
+                photoUrl = supabase.storage.from('files').getPublicUrl(path).data.publicUrl;
             }
 
             const postItem = {
@@ -974,7 +1001,7 @@
                             <div class="flex items-start gap-3 mt-1">
                                 <div style="background-color:${escapeHtml(c.stickerBg || '#fef08a')}"
                                     class="w-12 h-12 rounded-xl border-2 border-gray-900 flex items-center justify-center text-2xl shrink-0 shadow-[2px_2px_0px_#1f2937]">
-                                    ${escapeHtml(c.emoji || '😎')}
+                                    ${face(c)}
                                 </div>
                                 <div class="min-w-0">
                                     <h3 class="font-hand text-3xl font-bold leading-none text-gray-900 truncate">${escapeHtml(c.name)}</h3>
@@ -1007,7 +1034,7 @@
                 <div class="flex items-center gap-3 mt-1">
                     <div style="background-color:${escapeHtml(c.stickerBg || '#fef08a')}"
                         class="w-14 h-14 rounded-xl border-2 border-gray-900 flex items-center justify-center text-3xl shrink-0">
-                        ${escapeHtml(c.emoji || '😎')}
+                        ${face(c)}
                     </div>
                     <div>
                         <h2 class="font-hand text-4xl font-bold text-gray-900 leading-none">${escapeHtml(c.name)}</h2>
@@ -1136,6 +1163,12 @@
                 wish: document.getElementById('prof-wish').value.trim()
             };
 
+            const pf = document.getElementById('prof-photo').files[0];
+            try {
+                if (document.getElementById('prof-photo-remove').checked) row.photo = '';
+                else if (pf) row.photo = await shrink(pf);
+            } catch (_) { showToast('Це фото не відкрилося, спробуй JPG або PNG.'); return; }
+
             const { error } = await supabase.from('classmates').upsert(row);
             if (error) {
                 showToast('Не вдалося зберегти анкету: ' + error.message);
@@ -1145,6 +1178,503 @@
             window.closeModal('edit-profile-modal');
             await loadAllData();
             showToast('Сторінку збережено для всього класу!');
+        });
+
+        const TAB = Math.random().toString(36).slice(2);
+        let online = new Set();
+        function face(c) {
+            const inner = c?.photo?.startsWith('data:image/')
+                ? `<img src="${escapeHtml(c.photo)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">`
+                : escapeHtml(c?.emoji || '😎');
+            const nick = String(c?.nick || '').toLowerCase();
+            return `<span style="position:relative;display:flex;width:100%;height:100%;align-items:center;justify-content:center;border-radius:inherit">${inner}<span class="online-dot" data-nick="${escapeHtml(nick)}" title="у мережі" style="display:${online.has(nick) ? 'block' : 'none'};position:absolute;right:-4px;bottom:-4px;width:13px;height:13px;border-radius:50%;background:#22c55e;border:2px solid #fff"></span></span>`;
+        }
+        async function shrink(file) {
+            const img = await createImageBitmap(file);
+            const c = document.createElement('canvas'); c.width = c.height = 256;
+            const m = Math.min(img.width, img.height);
+            c.getContext('2d').drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, 256, 256);
+            return c.toDataURL('image/jpeg', 0.85);
+        }
+        function media(url) {
+            if (!url) return '';
+            const u = escapeHtml(url), p = url.split('?')[0].toLowerCase();
+            const cls = 'class="w-full max-h-72 rounded-xl border-2 border-gray-900';
+            if (/\.(mp4|webm|mov)$/.test(p)) return `<video src="${u}" controls ${cls}"></video>`;
+            if (/\.(mp3|wav|ogg|m4a)$/.test(p)) return `<audio src="${u}" controls class="w-full"></audio>`;
+            if (url.startsWith('data:image/') || /\.(jpe?g|png|gif|webp|avif|svg)$/.test(p) || !url.includes('/storage/v1/'))
+                return `<img src="${u}" alt="Фото з класу" onerror="this.style.display='none'" ${cls} object-cover">`;
+            return `<a href="${u}" target="_blank" rel="noopener" class="font-bold text-blue-700 underline">📎 Відкрити файл</a>`;
+        }
+
+        const canUse = () => {
+            if (!currentUser) { window.openAuthModal(); return false; }
+            if (currentUser.banned) { showToast('Твій акаунт заблоковано.'); return false; }
+            return true;
+        };
+
+        // Чати та дошки
+        const KINDS = { chat: { table: 'chat_rooms', main: 'Загальний', load: () => loadChat() }, board: { table: 'boards', main: 'Головна', load: () => loadBoard() } };
+        const keys = {}, lists = { chat: [], board: [] }, current = { chat: '', board: '' };
+        const picker = k => document.getElementById(k + '-room');
+        const b64 = a => { let s = ''; new Uint8Array(a).forEach(b => s += String.fromCharCode(b)); return btoa(s); };
+        const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+        async function makeKey(pass, salt) {
+            const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+            return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 200000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+        }
+        async function seal(key, text) {
+            const iv = crypto.getRandomValues(new Uint8Array(12));
+            return b64(iv) + '.' + b64(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(text)));
+        }
+        async function unseal(key, data) {
+            const [iv, body] = data.split('.');
+            return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(iv) }, key, unb64(body)));
+        }
+        const locked = k => Boolean(lists[k].find(r => String(r.id) === current[k])?.secret);
+
+        async function loadRooms(k) {
+            const { data, error } = await supabase.from(KINDS[k].table).select('*').order('id');
+            if (error) return;
+            lists[k] = data;
+            picker(k).innerHTML = `<option value="">${KINDS[k].main}</option>` + data.map(r => `<option value="${Number(r.id)}">${r.secret ? '🔒 ' : ''}${escapeHtml(r.name)}</option>`).join('');
+            if (!data.some(r => String(r.id) === current[k]) && current[k]) { current[k] = ''; KINDS[k].load(); }
+            picker(k).value = current[k];
+        }
+        async function openRoom(k, id) {
+            const room = lists[k].find(r => String(r.id) === id);
+            if (room?.secret && !keys[k + id]) {
+                const pass = prompt('Пароль від «' + room.name + '»:');
+                try {
+                    const [salt, ...rest] = room.secret.split('.');
+                    const key = await makeKey(pass || '', unb64(salt));
+                    await unseal(key, rest.join('.'));
+                    keys[k + id] = key;
+                } catch (_) {
+                    if (pass !== null) showToast('Неправильний пароль.');
+                    picker(k).value = current[k];
+                    return;
+                }
+            }
+            current[k] = picker(k).value = id;
+            await KINDS[k].load();
+        }
+        async function createRoom(k) {
+            if (!canUse()) return;
+            const name = prompt('Назва:')?.trim().slice(0, 40);
+            if (!name) return;
+            const pass = prompt('Пароль для закритого. Залиш порожнім, щоб було відкрите:');
+            if (pass === null) return;
+            if (pass && pass.length < 6) return showToast('Пароль закороткий (від 6 символів).');
+            let secret = null, key = null;
+            if (pass) {
+                const salt = crypto.getRandomValues(new Uint8Array(16));
+                key = await makeKey(pass, salt);
+                secret = b64(salt) + '.' + await seal(key, 'ok');
+            }
+            const { data, error } = await supabase.from(KINDS[k].table).insert({ name, secret }).select().single();
+            if (error) return showToast('Не створилося: ' + error.message);
+            if (key) keys[k + data.id] = key;
+            await loadRooms(k);
+            openRoom(k, String(data.id));
+        }
+        async function removeRoom(k) {
+            if (!isCurrentUserAdmin()) return showToast('Видаляти може тільки адмін.');
+            if (!current[k]) return showToast('Головний чат і головну дошку видалити не можна.');
+            if (!confirm('Видалити назавжди разом з усім вмістом?')) return;
+            const { error } = await supabase.from(KINDS[k].table).delete().eq('id', current[k]);
+            if (error) return showToast('Не видалилося: ' + error.message);
+            loadRooms(k);
+        }
+        ['chat', 'board'].forEach(k => {
+            picker(k).onchange = () => openRoom(k, picker(k).value);
+            document.getElementById(k + '-new').onclick = () => createRoom(k);
+            document.getElementById(k + '-del').onclick = () => removeRoom(k);
+        });
+        const only = (query, column, id) => id ? query.eq(column, id) : query.is(column, null);
+
+        // Чат
+        async function loadChat() {
+            const room = current.chat, key = keys['chat' + room];
+            if (locked('chat') && !key) return;
+            let query = supabase.from('chat_messages').select('*').order('id', { ascending: false }).limit(200);
+            query = only(query, 'room_id', room);
+            const { data, error } = await query;
+            if (key && data) for (const m of data) {
+                if (m.text) m.text = await unseal(key, m.text).catch(() => '(не вдалося прочитати)');
+            }
+            if (room !== current.chat) return;
+            const box = document.getElementById('chat-list');
+            if (error) { box.textContent = 'Чат не завантажився: ' + error.message; return; }
+            const atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+            box.innerHTML = data.reverse().map(m => {
+                const who = realClassmates.find(c => c.nick === m.nick);
+                const mine = currentUser?.nick === m.nick;
+                const file = m.file_url?.startsWith('https://') ? media(m.file_url) : '';
+                const time = m.created_at ? new Date(m.created_at).toLocaleString('uk', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+                return `<div class="flex items-end gap-2 ${mine ? 'flex-row-reverse' : ''}">
+                    <div style="background:${escapeHtml(who?.stickerBg || '#fef08a')}" class="w-9 h-9 shrink-0 rounded-full border-2 border-gray-900 flex items-center justify-center">${face(who)}</div>
+                    <div style="max-width:80%" class="min-w-0 border-2 border-gray-900 rounded-2xl px-3 py-2 ${mine ? 'bg-green-200' : 'bg-white'}">
+                        <div class="font-bold text-xs text-blue-700">${escapeHtml(who?.name || m.nick)}</div>
+                        ${m.text ? `<div class="whitespace-pre-line">${escapeHtml(m.text).replace(/https:\/\/meet\.jit\.si\/klas-[a-z0-9-]+/g, u => `<a href="${u}" target="_blank" rel="noopener" class="font-bold text-blue-700 underline">📞 Приєднатися до дзвінка</a>`)}</div>` : ''}${file}
+                        <div class="text-xs text-gray-500 text-right">${time}${mine || isCurrentUserAdmin() ? ` <button type="button" data-del="${Number(m.id)}" title="Видалити">🗑</button>` : ''}</div>
+                    </div></div>`;
+            }).join('') || '<p class="text-gray-500">Тут ще тихо. Напиши першим!</p>';
+            if (atEnd) box.scrollTop = box.scrollHeight;
+        }
+        document.getElementById('chat-list').addEventListener('click', async (e) => {
+            const id = e.target.dataset.del;
+            if (!id || !confirm('Видалити повідомлення?')) return;
+            const { error } = await supabase.from('chat_messages').delete().eq('id', id);
+            if (error) return showToast('Не видалилося: ' + error.message);
+            loadChat();
+        });
+        const chatFile = document.getElementById('chat-file');
+        chatFile.onchange = () => document.getElementById('chat-file-name').textContent = chatFile.files[0]?.name || '';
+        document.getElementById('chat-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const input = document.getElementById('chat-input'), btn = document.getElementById('chat-send');
+            const text = input.value.trim(), file = chatFile.files[0];
+            const room_id = current.chat || null, key = keys['chat' + current.chat];
+            if (file && key) return showToast('У закритих чатах файли не надсилаються, бо вони не шифруються.');
+            if ((!text && !file) || btn.disabled || !canUse()) return;
+            if (file && file.size > 50 * 1024 * 1024) return showToast('Файл завеликий (до 50 МБ).');
+            btn.disabled = true;
+            try {
+                let file_url = null;
+                if (file) {
+                    showToast('Завантажую файл…');
+                    const ext = (file.name.split('.').pop() || 'bin').replace(/[^a-z0-9]/gi, '').toLowerCase();
+                    const path = 'chat_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8) + '.' + ext;
+                    const up = await supabase.storage.from('files').upload(path, file);
+                    if (up.error) throw up.error;
+                    file_url = supabase.storage.from('files').getPublicUrl(path).data.publicUrl;
+                }
+                const { error } = await supabase.from('chat_messages').insert({ nick: currentUser.nick, text: key && text ? await seal(key, text) : text, file_url, room_id });
+                if (error) throw error;
+                input.value = ''; chatFile.value = ''; chatFile.onchange();
+                await loadChat();
+                const box = document.getElementById('chat-list'); box.scrollTop = box.scrollHeight;
+            } catch (err) {
+                showToast('Не надіслалося: ' + err.message);
+            } finally { btn.disabled = false; }
+        });
+
+        // Дошка
+        const board = document.getElementById('board'), ctx = board.getContext('2d');
+        let stroke = null;
+        let queue = Promise.resolve();
+        function paint(g, s) {
+            g.strokeStyle = g.fillStyle = s.color; g.lineWidth = s.size; g.lineCap = g.lineJoin = 'round';
+            const [x, y] = s.points[0], [u, v] = s.points.at(-1);
+            if (s.type === 'image') {
+                if (!s.src?.startsWith('data:image/')) return;
+                return new Promise(done => {
+                    const img = new Image();
+                    img.onload = () => { const k = Math.abs(u - x) > 20 ? Math.abs(u - x) / img.width : Math.min(1, 450 / img.width, 350 / img.height); g.drawImage(img, x, y, img.width * k, img.height * k); done(); };
+                    img.onerror = done;
+                    img.src = s.src;
+                });
+            }
+            if (s.type === 'text') { g.font = `bold ${16 + s.size * 2}px sans-serif`; g.fillText(s.text, x, y); return; }
+            g.beginPath();
+            if (s.type === 'rect') g.rect(x, y, u - x, v - y);
+            else if (s.type === 'circle') g.ellipse((x + u) / 2, (y + v) / 2, Math.abs(u - x) / 2, Math.abs(v - y) / 2, 0, 0, Math.PI * 2);
+            else {
+                g.moveTo(x, y);
+                s.points.forEach(p => g.lineTo(...p));
+                if (s.type === 'arrow') {
+                    const a = Math.atan2(v - y, u - x), h = 12 + s.size * 2;
+                    for (const d of [-0.5, 0.5]) { g.moveTo(u, v); g.lineTo(u - h * Math.cos(a + d), v - h * Math.sin(a + d)); }
+                }
+            }
+            g.stroke();
+        }
+        function draw(s) { queue = queue.then(() => paint(ctx, s)).catch(() => {}); return queue; }
+        async function readStroke(row, key) {
+            return key ? JSON.parse(await unseal(key, row.stroke.e)) : row.stroke;
+        }
+        async function loadBoard() {
+            const id = current.board, key = keys['board' + id];
+            ctx.clearRect(0, 0, board.width, board.height);
+            document.getElementById('cursors').innerHTML = '';
+            const all = [];
+            for (let from = 0; ; from += 1000) {
+                const { data, error } = await only(supabase.from('board_strokes').select('*'), 'board_id', id).order('id').range(from, from + 999);
+                if (error) return;
+                all.push(...data);
+                if (data.length < 1000) break;
+            }
+            const strokes = await Promise.all(all.map(r => readStroke(r, key).catch(() => null)));
+            if (id !== current.board) return;
+            ctx.clearRect(0, 0, board.width, board.height);
+            for (const st of strokes) if (st) draw(st);
+        }
+
+        // курсори інших
+        const live = supabase.channel('cursors');
+        live.on('broadcast', { event: 'move' }, ({ payload: c }) => {
+            if (c.board !== current.board || c.tab === TAB) return;
+            const layer = document.getElementById('cursors');
+            let el = [...layer.children].find(x => x.dataset.tab === String(c.tab || c.nick));
+            if (!el) {
+                el = document.createElement('div');
+                el.dataset.tab = String(c.tab || c.nick);
+                el.innerHTML = '<svg width="14" height="20" viewBox="0 0 14 20" style="display:block"><path d="M0 0V17L4.5 13L7.5 19.5L10.5 18L7.5 12H13Z" fill="#1d4ed8" stroke="#fff"/></svg><span style="margin-left:12px">' + escapeHtml(c.nick) + '</span>';
+                el.style.cssText = 'position:absolute;font:bold 12px sans-serif;color:#1d4ed8;white-space:nowrap;line-height:1.2;transition:left .06s linear,top .06s linear';
+                layer.append(el);
+            }
+            if (c.x < 0 || c.x > 1000 || c.y < 0 || c.y > 600) return el.remove();
+            el.style.left = Number(c.x) / 10 + '%';
+            el.style.top = Number(c.y) / 6 + '%';
+            clearTimeout(el.timer);
+            el.timer = setTimeout(() => el.remove(), 3000);
+        }).on('broadcast', { event: 'piece' }, async ({ payload }) => {
+            const id = current.board;
+            if (payload.board !== id) return;
+            const piece = await readStroke({ stroke: payload.data }, keys['board' + id]).catch(() => null);
+            if (piece && id === current.board) paint(ctx, piece);
+        }).subscribe();
+        let lastSent = 0;
+        board.addEventListener('pointerleave', () => {
+            if (currentUser) live.send({ type: 'broadcast', event: 'move', payload: { tab: TAB, board: current.board, nick: currentUser.nick, x: -1, y: -1 } });
+        });
+        board.addEventListener('pointermove', e => {
+            if (!currentUser || currentUser.banned || Date.now() - lastSent < 50) return;
+            lastSent = Date.now();
+            const [x, y] = point(e);
+            live.send({ type: 'broadcast', event: 'move', payload: { tab: TAB, board: current.board, nick: currentUser.nick, x, y } });
+        });
+        const point = e => {
+            const r = board.getBoundingClientRect();
+            return [Math.round((e.clientX - r.left) * board.width / r.width), Math.round((e.clientY - r.top) * board.height / r.height)];
+        };
+        const preview = document.getElementById('preview'), pctx = preview.getContext('2d');
+        const val = id => document.getElementById(id).value;
+        let pending = [], flushTimer = null, picture = null;
+        async function save(done) {
+            const id = current.board, key = keys['board' + id];
+            if (locked('board') && !key) return;
+            const stroke = key ? { e: await seal(key, JSON.stringify(done)) } : done;
+            const { error } = await supabase.from('board_strokes').insert({ stroke, board_id: id || null });
+            if (error) showToast('Малюнок не зберігся: ' + error.message);
+        }
+        // шматочки лінії надсилаємо одразу, не чекаючи кінця
+        async function flush() {
+            flushTimer = null;
+            if (!stroke || pending.length < 2) return;
+            const id = current.board, key = keys['board' + id];
+            const piece = { color: stroke.color, size: stroke.size, points: pending };
+            pending = [pending.at(-1)];
+            live.send({ type: 'broadcast', event: 'piece', payload: { board: id, data: key ? { e: await seal(key, JSON.stringify(piece)) } : piece } });
+        }
+        document.getElementById('board-image').onchange = async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            try {
+                const img = await createImageBitmap(file), k = Math.min(1, 800 / Math.max(img.width, img.height));
+                const c = document.createElement('canvas'); c.width = img.width * k; c.height = img.height * k;
+                const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+                picture = c.toDataURL('image/jpeg', 0.7);
+                document.getElementById('board-tool').value = 'image';
+                showToast('Тепер клікни на дошці, куди поставити фото.');
+            } catch (_) { showToast('Це фото не відкрилося, спробуй JPG або PNG.'); }
+            e.target.value = '';
+        };
+        board.onpointerdown = e => {
+            if (!canUse()) return;
+            const type = val('board-tool'), p = point(e);
+            const base = { type, color: val('board-color'), size: +val('board-size'), points: [p] };
+            if (type === 'image') {
+                if (!picture) return showToast('Спочатку вибери фото.');
+                base.src = picture;
+            }
+            if (type === 'text') {
+                const text = prompt('Текст:')?.trim().slice(0, 100);
+                if (text) { const s = { ...base, text }; draw(s); save(s); }
+                return;
+            }
+            board.setPointerCapture(e.pointerId);
+            stroke = base; pending = [p];
+            if (type === 'pen') paint(ctx, stroke);
+        };
+        board.onpointermove = e => {
+            if (!stroke) return;
+            const p = point(e);
+            if (stroke.type === 'pen') {
+                paint(ctx, { ...stroke, points: [stroke.points.at(-1), p] });
+                stroke.points.push(p);
+                pending.push(p);
+                flushTimer ||= setTimeout(flush, 50);
+            } else {
+                stroke.points = [stroke.points[0], p];
+                pctx.clearRect(0, 0, 1000, 600);
+                paint(pctx, stroke.type === 'image' ? { ...stroke, type: 'rect', size: 2 } : stroke);
+            }
+        };
+        board.onpointerup = board.onpointercancel = () => {
+            if (!stroke) return;
+            const done = stroke; stroke = null;
+            pctx.clearRect(0, 0, 1000, 600);
+            if (done.type !== 'pen') { if (done.points.length < 2 && done.type !== 'image') return; draw(done); }
+            save(done);
+        };
+        document.getElementById('board-clear').onclick = async () => {
+            if (!isCurrentUserAdmin()) return showToast('Очистити може тільки адмін.');
+            if (!confirm('Стерти всю дошку?')) return;
+            await only(supabase.from('board_strokes').delete().gt('id', 0), 'board_id', current.board);
+            loadBoard();
+        };
+
+        supabase.channel('class-live')
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'chat_messages' }, loadChat)
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'chat_rooms' }, () => loadRooms('chat'))
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'boards' }, () => loadRooms('board'))
+            .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'board_strokes' }, async p => {
+                const id = current.board;
+                if (String(p.new.board_id ?? '') !== id) return;
+                const st = await readStroke(p.new, keys['board' + id]).catch(() => null);
+                if (st && id === current.board) draw(st);
+            })
+            .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'board_strokes' }, loadBoard)
+            .subscribe();
+        loadBoard();
+        loadRooms('chat');
+        loadRooms('board');
+
+        const presence = supabase.channel('online', { config: { presence: { key: TAB } } });
+        let joined = false, tracked = '';
+        function announce() {
+            const nick = currentUser && !currentUser.banned ? currentUser.nick.toLowerCase() : '';
+            if (!joined || nick === tracked) return;
+            tracked = nick;
+            nick ? presence.track({ nick }) : presence.untrack();
+        }
+        presence.on('presence', { event: 'sync' }, () => {
+            online = new Set(Object.values(presence.presenceState()).flat().map(p => p.nick));
+            document.querySelectorAll('.online-dot').forEach(d => d.style.display = online.has(d.dataset.nick) ? 'block' : 'none');
+        }).subscribe(status => {
+            joined = status === 'SUBSCRIBED';
+            tracked = '';
+            announce();
+        });
+        setInterval(announce, 2000);
+
+        // Власні дзвінки (WebRTC)
+        let call = null;
+        const panel = document.createElement('div');
+        panel.style.cssText = 'display:none;position:fixed;left:8px;right:8px;bottom:8px;z-index:90;background:#111827;color:#fff;padding:10px;border-radius:14px;max-height:60vh;overflow:auto';
+        panel.innerHTML = '<div id="call-videos" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center"></div><div style="display:flex;gap:8px;justify-content:center;margin-top:8px"><button type="button" id="call-mic">🎤 Вимкнути мікрофон</button> | <button type="button" id="call-cam">📷 Камера вкл/викл</button> | <button type="button" id="call-end">❌ Вийти</button></div>';
+        document.body.append(panel);
+        function tile(id, stream, name) {
+            let box = [...document.getElementById('call-videos').children].find(x => x.dataset.id === id);
+            if (!box) {
+                box = document.createElement('div'); box.dataset.id = id;
+                box.innerHTML = '<video autoplay playsinline style="width:220px;max-width:42vw;border-radius:10px;background:#000"></video><div></div>';
+                document.getElementById('call-videos').append(box);
+            }
+            box.lastChild.textContent = name;
+            const v = box.firstChild; v.muted = id === TAB; v.srcObject = stream;
+        }
+        function drop(c, id) {
+            c.peers[id]?.close(); delete c.peers[id];
+            [...document.getElementById('call-videos').children].find(x => x.dataset.id === id)?.remove();
+        }
+        function endCall() {
+            if (!call) return;
+            const c = call; call = null;
+            Object.keys(c.peers).forEach(id => drop(c, id));
+            c.stream.getTracks().forEach(t => t.stop());
+            supabase.removeChannel(c.channel);
+            document.getElementById('call-videos').innerHTML = '';
+            panel.style.display = 'none';
+        }
+        function peer(c, id, name) {
+            drop(c, id);
+            const pc = c.peers[id] = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+            c.stream.getTracks().forEach(t => pc.addTrack(t, c.stream));
+            pc.ontrack = e => tile(id, e.streams[0], name);
+            pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed') showToast('Не вдалося зʼєднатися з ' + name + '. Спробуйте одну Wi-Fi мережу.'); };
+            return pc;
+        }
+        async function sendSdp(c, to, pc) {
+            // чекаємо, поки зберуться мережеві адреси (не довше 3 с)
+            await new Promise(done => {
+                if (pc.iceGatheringState === 'complete') return done();
+                pc.onicegatheringstatechange = () => pc.iceGatheringState === 'complete' && done();
+                setTimeout(done, 3000);
+            });
+            const text = JSON.stringify(pc.localDescription);
+            c.channel.send({ type: 'broadcast', event: 'sdp', payload: { to, from: TAB, nick: currentUser.nick, data: c.key ? await seal(c.key, text) : text } });
+        }
+        document.getElementById('chat-call').onclick = async () => {
+            if (!canUse()) return;
+            if (call) return showToast('Ти вже в дзвінку.');
+            const room = current.chat, key = keys['chat' + room];
+            if (locked('chat') && !key) return;
+            let stream;
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true })
+                    .catch(() => navigator.mediaDevices.getUserMedia({ audio: true }));
+            } catch (_) { return showToast('Дозволь браузеру доступ до мікрофона.'); }
+            if (call) return stream.getTracks().forEach(t => t.stop());
+            const c = call = { stream, key, peers: {}, announced: false, channel: supabase.channel('call-' + (room || 'main'), { config: { presence: { key: TAB } } }) };
+            panel.style.display = 'block';
+            tile(TAB, stream, 'Ти');
+            c.channel.on('presence', { event: 'sync' }, async () => {
+                if (call !== c) return;
+                const state = c.channel.presenceState();
+                if (!state[TAB]) return;
+                Object.keys(c.peers).forEach(id => { if (!state[id]) drop(c, id); });
+                if (!c.announced) {
+                    c.announced = true;
+                    if (Object.keys(state).length === 1) {
+                        const text = '📞 Я в дзвінку. Тисни 📞, щоб приєднатися.';
+                        await supabase.from('chat_messages').insert({ nick: currentUser.nick, text: key ? await seal(key, text) : text, room_id: room || null });
+                        loadChat();
+                    }
+                }
+                for (const id of Object.keys(state)) {
+                    if (id <= TAB || c.peers[id]) continue;
+                    const pc = peer(c, id, state[id][0].nick);
+                    if (!stream.getVideoTracks().length) pc.addTransceiver('video', { direction: 'recvonly' });
+                    await pc.setLocalDescription(await pc.createOffer());
+                    await sendSdp(c, id, pc);
+                }
+            }).on('broadcast', { event: 'sdp' }, async ({ payload: m }) => {
+                if (call !== c || m.to !== TAB) return;
+                try {
+                    const desc = JSON.parse(c.key ? await unseal(c.key, m.data) : m.data);
+                    if (desc.type === 'offer') {
+                        const pc = peer(c, m.from, m.nick);
+                        await pc.setRemoteDescription(desc);
+                        await pc.setLocalDescription(await pc.createAnswer());
+                        await sendSdp(c, m.from, pc);
+                    } else await c.peers[m.from]?.setRemoteDescription(desc);
+                } catch (err) { console.error(err); }
+            }).subscribe(status => { if (status === 'SUBSCRIBED') c.channel.track({ nick: currentUser.nick }); });
+        };
+        document.getElementById('call-end').onclick = endCall;
+        document.getElementById('call-mic').onclick = e => {
+            const t = call?.stream.getAudioTracks()[0];
+            if (t) { t.enabled = !t.enabled; e.target.textContent = t.enabled ? '🎤 Вимкнути мікрофон' : '🔇 Увімкнути мікрофон'; }
+        };
+        document.getElementById('call-cam').onclick = () => {
+            const t = call?.stream.getVideoTracks()[0];
+            if (t) t.enabled = !t.enabled; else showToast('Камеру не знайдено.');
+        };
+        // клік по фото відкриває його на весь екран
+        document.addEventListener('click', e => {
+            const img = e.target.closest('img[alt="Фото з класу"]');
+            if (!img) return;
+            const box = document.createElement('div');
+            box.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.9);display:flex;align-items:center;justify-content:center;cursor:zoom-out';
+            const big = document.createElement('img');
+            big.src = img.src;
+            big.style.cssText = 'max-width:96%;max-height:96%';
+            box.append(big);
+            box.onclick = () => box.remove();
+            document.body.append(box);
         });
 
         updateAuthHeader();
