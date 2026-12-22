@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Анкета класу — наш зошит</title>
+    <!-- Рукописні та звичайні українські шрифти -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Marck+Script&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Основний фон — справжній зошит у клітинку */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fdfbf7;
+            background-image:
+                linear-gradient(to right, rgba(59, 130, 246, 0.14) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(59, 130, 246, 0.14) 1px, transparent 1px);
+            background-size: 26px 26px;
+            color: #1f2937;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Червоне поле зошита зліва (на великих екранах) */
+        .notebook-margin {
+            position: relative;
+        }
+        @media (min-width: 768px) {
+            .notebook-margin::before {
+                content: '';
+                position: fixed;
+                top: 0;
+                bottom: 0;
+                left: 64px;
+                width: 2px;
+                background-color: rgba(239, 68, 68, 0.45);
+                pointer-events: none;
+                z-index: 0;
+            }
+        }
+
+        /* Рукописний шрифт для заголовків і живих записів */
+        .font-hand {
+            font-family: 'Caveat', 'Marck Script', cursive;
+        }
+
+        /* Ефект скотчу зверху на картці або модалці */
+        .tape {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%) rotate(-2deg);
+            width: 84px;
+            height: 24px;
+            background: rgba(254, 240, 138, 0.72);
+            border: 1px solid rgba(202, 138, 4, 0.22);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+            backdrop-filter: blur(1px);
+            z-index: 2;
+        }
+
+        /* Картка анкети на стіні зошита */
+        .note-card {
+            position: relative;
+            background: #fffef9;
+            border: 2px solid #1f2937;
+            border-radius: 14px;
+            box-shadow: 4px 4px 0px #1f2937;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .note-card:hover {
+            transform: translateY(-4px) rotate(0deg) !important;
+            box-shadow: 6px 8px 0px #1f2937;
+        }
+
+        /* Кнопки з ефектом наклейки */
+        .btn-sketch {
+            border: 2px solid #1f2937;
+            border-radius: 12px;
+            box-shadow: 3px 3px 0px #1f2937;
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
+        }
+        .btn-sketch:hover {
+            transform: translate(-1px, -1px);
+            box-shadow: 4px 4px 0px #1f2937;
+        }
+        .btn-sketch:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0px #1f2937;
+        }
+
+        /* Поля вводу у стилі ліній зошита */
+        .input-sketch {
+            border: 2px solid #1f2937;
+            border-radius: 10px;
+            background-color: #ffffff;
+            transition: box-shadow 0.15s ease, border-color 0.15s ease;
+        }
+        .input-sketch:focus {
+            outline: none;
+            box-shadow: 3px 3px 0px #3b82f6;
+            border-color: #1d4ed8;
+        }
+
+        /* Надійна приховуваність для модальних вікон */
+        .modal-hidden {
+            display: none !important;
+        }
+
+        /* Тост-сповіщення */
+        #toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100;
+        }
+    </style>
+</head>
+<body class="notebook-margin">
+    <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 md:pl-24 py-6 sm:py-8">
+        <!-- Верхня шапка зошита -->
+        <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b-2 border-dashed border-gray-400">
+            <div>
+                <div class="inline-flex items-center gap-2 bg-yellow-200 border-2 border-gray-900 rounded-full px-3 py-1 text-xs font-bold shadow-sm -rotate-1 mb-2">
+                    <span>📓</span>
+                    <span>Спільний зошит класу</span>
+                </div>
+                <h1 class="font-hand text-5xl sm:text-6xl font-bold text-gray-900 leading-none tracking-tight">
+                    Анкета класу
+                </h1>
+                <p class="text-sm sm:text-base text-gray-600 mt-1">
+                    Запиши пару слів про себе, щоб не забути одне одного після дзвінка ✌️
+                </p>
+            </div>
+
+            <!-- Блок авторизації -->
+            <div id="auth-controls" class="flex flex-wrap items-center gap-3">
+                <button id="open-auth-btn" onclick="window.openAuthModal()" class="btn-sketch bg-yellow-300 hover:bg-yellow-200 text-gray-900 font-bold px-5 py-2.5 text-sm sm:text-base cursor-pointer">
+                    ✍️ Зайти / Записатись
+                </button>
+            </div>
+        </header>
+
+        <!-- Стрічка / Телеграм-канал класу -->
+        <section class="mt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white/80 border-2 border-gray-900 rounded-2xl px-4 py-3 shadow-[3px_3px_0px_#1f2937]">
+            <div class="flex items-center gap-2.5 text-sm">
+                <span class="text-xl">📣</span>
+                <span class="font-bold text-gray-900">ТГ-канал класу:</span>
+                <a id="tg-channel-link" href="https://t.me/" target="_blank" rel="noopener noreferrer" class="font-semibold text-blue-700 underline underline-offset-2 break-all">
+                    ще не додано
+                </a>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <button id="new-post-btn" onclick="window.openPostModal()" class="modal-hidden btn-sketch bg-pink-200 hover:bg-pink-100 text-gray-900 font-bold px-3.5 py-1.5 text-xs sm:text-sm cursor-pointer">
+                    📸 Кинути пост / фото
+                </button>
+                <button id="open-admin-btn" onclick="window.openAdminModal()" class="modal-hidden btn-sketch bg-purple-200 hover:bg-purple-100 text-gray-900 font-bold px-3.5 py-1.5 text-xs sm:text-sm cursor-pointer">
+                    🛡️ Адмінка
+                </button>
+            </div>
+        </section>
+
+        <!-- Панель пошуку та лічильник -->
+        <section class="mt-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+            <div class="relative flex-1 max-w-md">
+                <input
+                    id="search-input"
+                    type="text"
+                    placeholder="Кого шукаємо? (ім'я, прізвисько, урок...)"
+                    oninput="window.renderClassmates()"
+                    class="input-sketch w-full pl-10 pr-4 py-2.5 text-sm sm:text-base"
+                >
+                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-lg pointer-events-none">🔍</span>
+            </div>
+
+            <div class="flex items-center gap-2 self-start sm:self-auto">
+                <span id="count-badge" class="inline-flex items-center gap-1.5 bg-blue-100 border-2 border-gray-900 rounded-xl px-3.5 py-2 text-sm font-bold shadow-[2px_2px_0px_#1f2937]">
+                    0 сторінок
+                </span>
+            </div>
+        </section>
+
+        <!-- Сітка з анкетами однокласників -->
+        <main class="mt-8 pb-16">
+            <div id="cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7"></div>
+
+            <!-- Жива стіна постів (як у соцмережі) -->
+            <section class="mt-12 pt-8 border-t-2 border-dashed border-gray-400">
+                <div class="flex items-center justify-between gap-3 mb-5">
+                    <div>
+                        <h2 class="font-hand text-4xl sm:text-5xl font-bold text-gray-900 leading-none">
+                            Стіна класу
+                        </h2>
+                        <p class="text-xs sm:text-sm text-gray-600 mt-1">Фотки з перерв, меми й короткі думки своїх.</p>
+                    </div>
+                </div>
+                <div id="posts-feed" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+                <p id="posts-empty" class="text-sm text-gray-500 italic">Поки що ніхто нічого не кинув. Заходь і заліпи перший пост!</p>
+            </section>
+
+            <!-- Порожній стан пошуку -->
+            <div id="empty-state" class="modal-hidden text-center py-14">
+                <div class="text-5xl mb-3">🕵️</div>
+                <p class="font-hand text-3xl font-bold text-gray-800">Нікого не знайшли</p>
+                <p class="text-sm text-gray-600 mt-1">Спробуй інше ім'я або очисти пошук.</p>
+            </div>
+        </main>
+    </div>
+
+    <!-- Модальне вікно: Вхід / Реєстрація (Нік + пароль) -->
+    <div id="auth-modal" class="modal-hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] flex items-center justify-center p-4">
+        <div class="note-card w-full max-w-md p-6 sm:p-7 bg-[#fffef9]">
+            <div class="tape"></div>
+            <button onclick="window.closeModal('auth-modal')" aria-label="Закрити" class="absolute top-3 right-3 w-8 h-8 rounded-full border-2 border-gray-900 bg-red-100 hover:bg-red-200 font-bold text-sm cursor-pointer">
+                ✕
+            </button>
+
+            <h2 class="font-hand text-4xl font-bold text-gray-900 mt-1">Залітай у зошит</h2>
+            <p id="auth-subtitle" class="text-sm text-gray-600 mt-1">
+                Вводь свій нік і пароль — ніякої пошти не треба.
+            </p>
+
+            <!-- Перемикач Вхід / Реєстрація -->
+            <div class="grid grid-cols-2 gap-2 mt-5 p-1 bg-gray-100 border-2 border-gray-900 rounded-xl">
+                <button id="tab-login" type="button" onclick="window.switchAuthTab('login')" class="py-2 rounded-lg text-sm font-bold bg-yellow-300 border-2 border-gray-900 cursor-pointer">
+                    Увійти
+                </button>
+                <button id="tab-register" type="button" onclick="window.switchAuthTab('register')" class="py-2 rounded-lg text-sm font-bold text-gray-700 hover:bg-white cursor-pointer">
+                    Створити сторінку
+                </button>
+            </div>
+
+            <form id="auth-form" class="mt-5 space-y-4">
+                <div>
+                    <label for="auth-nick" class="block text-sm font-bold text-gray-800 mb-1">
+                        Нік (можна укр або латиницею)
+                    </label>
+                    <input id="auth-nick" type="text" required minlength="2" maxlength="24" placeholder="наприклад, maks_3parta або Софа" class="input-sketch w-full px-3.5 py-2.5 text-sm">
+                </div>
+
+                <div>
+                    <label for="auth-password" class="block text-sm font-bold text-gray-800 mb-1">
+                        Пароль
+                    </label>
+                    <input id="auth-password" type="password" required minlength="4" placeholder="від 4 символів" class="input-sketch w-full px-3.5 py-2.5 text-sm">
+                </div>
+
+                <p id="auth-error" class="modal-hidden text-sm text-red-700 bg-red-50 border border-red-300 rounded-lg px-3 py-2 break-words"></p>
+
+                <button id="auth-submit-btn" type="submit" class="btn-sketch w-full bg-green-300 hover:bg-green-200 text-gray-900 font-bold py-2.5 text-base cursor-pointer">
+                    Увійти
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Модальне вікно: Моя сторінка (редагування анкети) -->
+    <div id="edit-profile-modal" class="modal-hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto">
+        <div class="note-card w-full max-w-lg p-6 sm:p-7 bg-[#fffef9] my-8">
+            <div class="tape"></div>
+            <button onclick="window.closeModal('edit-profile-modal')" aria-label="Закрити" class="absolute top-3 right-3 w-8 h-8 rounded-full border-2 border-gray-900 bg-red-100 hover:bg-red-200 font-bold text-sm cursor-pointer">
+                ✕
+            </button>
+
+            <h2 class="font-hand text-4xl font-bold text-gray-900 mt-1">Моя сторінка</h2>
+            <p class="text-sm text-gray-600">Розкажи коротко про себе для однокласників.</p>
+
+            <form id="profile-form" class="mt-4 space-y-3.5">
+                <!-- Вибір емодзі-наліпки -->
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wide text-gray-600 mb-1.5">Твій стікер</label>
+                    <div id="emoji-picker" class="flex flex-wrap gap-2"></div>
+                </div>
+
+                <!-- Вибір кольору фону стікера -->
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wide text-gray-600 mb-1.5">Колір фону</label>
+                    <div id="color-picker" class="flex flex-wrap gap-2"></div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="prof-name" class="block text-sm font-bold text-gray-800 mb-1">Ім'я / прізвище *</label>
+                        <input id="prof-name" type="text" required maxlength="40" placeholder="Сашко Коваленко" class="input-sketch w-full px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label for="prof-nickname" class="block text-sm font-bold text-gray-800 mb-1">Прізвисько</label>
+                        <input id="prof-nickname" type="text" maxlength="30" placeholder="Булка, 3-тя парта..." class="input-sketch w-full px-3 py-2 text-sm">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="prof-subject" class="block text-sm font-bold text-gray-800 mb-1">Улюблений урок</label>
+                        <input id="prof-subject" type="text" maxlength="40" placeholder="Фізкультура, інфа, перерва" class="input-sketch w-full px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label for="prof-disliked" class="block text-sm font-bold text-gray-800 mb-1">Нелюбимий урок</label>
+                        <input id="prof-disliked" type="text" maxlength="40" placeholder="Хімія, контрольна..." class="input-sketch w-full px-3 py-2 text-sm">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="prof-hobbies" class="block text-sm font-bold text-gray-800 mb-1">Хобі / захоплення</label>
+                    <input id="prof-hobbies" type="text" maxlength="80" placeholder="Скейт, малювання, ігри, музика..." class="input-sketch w-full px-3 py-2 text-sm">
+                </div>
+
+                <div>
+                    <label for="prof-vibe" class="block text-sm font-bold text-gray-800 mb-1">Трек / мем дня</label>
+                    <input id="prof-vibe" type="text" maxlength="80" placeholder="«чіл на задній парті» або назва треку" class="input-sketch w-full px-3 py-2 text-sm">
+                </div>
+
+                <div>
+                    <label for="prof-bio" class="block text-sm font-bold text-gray-800 mb-1">Коротко про себе</label>
+                    <textarea id="prof-bio" rows="2" maxlength="220" placeholder="Пару слів: що зачіпає, чим живеш..." class="input-sketch w-full px-3 py-2 text-sm"></textarea>
+                </div>
+
+                <div>
+                    <label for="prof-wish" class="block text-sm font-bold text-gray-800 mb-1">Побажання класу</label>
+                    <input id="prof-wish" type="text" maxlength="120" placeholder="Менше самостійних і більше вихідних!" class="input-sketch w-full px-3 py-2 text-sm">
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-3">
+                    <button type="button" onclick="window.closeModal('edit-profile-modal')" class="btn-sketch bg-gray-100 hover:bg-gray-200 px-4 py-2 text-sm font-bold cursor-pointer">
+                        Скасувати
+                    </button>
+                    <button type="submit" class="btn-sketch bg-yellow-300 hover:bg-yellow-200 px-5 py-2 text-sm font-bold cursor-pointer">
+                        💾 Зберегти сторінку
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Модальне вікно: Детальний перегляд анкети -->
+    <div id="view-profile-modal" class="modal-hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] flex items-center justify-center p-4">
+        <div class="note-card w-full max-w-md p-6 sm:p-7 bg-[#fffef9]">
+            <div class="tape"></div>
+            <button onclick="window.closeModal('view-profile-modal')" aria-label="Закрити" class="absolute top-3 right-3 w-8 h-8 rounded-full border-2 border-gray-900 bg-red-100 hover:bg-red-200 font-bold text-sm cursor-pointer">
+                ✕
+            </button>
+            <div id="view-profile-content"></div>
+        </div>
+    </div>
+
+    <!-- Модальне вікно: Новий пост (текст + фото) -->
+    <div id="post-modal" class="modal-hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] flex items-center justify-center p-4">
+        <div class="note-card w-full max-w-md p-6 sm:p-7 bg-[#fffef9]">
+            <div class="tape"></div>
+            <button onclick="window.closeModal('post-modal')" aria-label="Закрити" class="absolute top-3 right-3 w-8 h-8 rounded-full border-2 border-gray-900 bg-red-100 hover:bg-red-200 font-bold text-sm cursor-pointer">
+                ✕
+            </button>
+            <h2 class="font-hand text-4xl font-bold text-gray-900 mt-1">Новий пост</h2>
+            <p class="text-sm text-gray-600">Текст і посилання на фото (або файл з пристрою).</p>
+
+            <form id="post-form" class="mt-4 space-y-3.5">
+                <div>
+                    <label for="post-text" class="block text-sm font-bold text-gray-800 mb-1">Що сталось? *</label>
+                    <textarea id="post-text" rows="3" required maxlength="350" placeholder="Напиши щось живе або кинь підпис до фото..." class="input-sketch w-full px-3 py-2 text-sm"></textarea>
+                </div>
+                <div>
+                    <label for="post-photo-url" class="block text-sm font-bold text-gray-800 mb-1">Посилання на фото</label>
+                    <input id="post-photo-url" type="url" placeholder="https://..." class="input-sketch w-full px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label for="post-photo-file" class="block text-sm font-bold text-gray-800 mb-1">Або вибрати фото з телефону/ПК</label>
+                    <input id="post-photo-file" type="file" accept="image/*" class="input-sketch w-full px-3 py-1.5 text-xs">
+                </div>
+                <div class="pt-2 flex items-center justify-end gap-3">
+                    <button type="button" onclick="window.closeModal('post-modal')" class="btn-sketch bg-gray-100 hover:bg-gray-200 px-4 py-2 text-sm font-bold cursor-pointer">
+                        Скасувати
+                    </button>
+                    <button type="submit" class="btn-sketch bg-pink-300 hover:bg-pink-200 px-5 py-2 text-sm font-bold cursor-pointer">
+                        Опублікувати
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Модальне вікно: Адмінка (ТГ-канал, користувачі, бани, адмінки, доступ до акаунтів) -->
+    <div id="admin-modal" class="modal-hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto">
+        <div class="note-card w-full max-w-2xl p-6 sm:p-7 bg-[#fffef9] my-8">
+            <div class="tape"></div>
+            <button onclick="window.closeModal('admin-modal')" aria-label="Закрити" class="absolute top-3 right-3 w-8 h-8 rounded-full border-2 border-gray-900 bg-red-100 hover:bg-red-200 font-bold text-sm cursor-pointer">
+                ✕
+            </button>
+
+            <h2 class="font-hand text-4xl font-bold text-gray-900 mt-1">Адмінка класу</h2>
+            <p class="text-sm text-gray-600">Керування ТГ-каналом, ролями, банами та сторінками однокласників.</p>
+
+            <!-- Налаштування ТГ-каналу на головній -->
+            <form id="tg-form" class="mt-4 flex flex-col sm:flex-row gap-2.5 bg-blue-50 border-2 border-gray-900 rounded-xl p-3.5">
+                <input id="tg-input" type="text" placeholder="https://t.me/nash_klas або @nash_klas" class="input-sketch flex-1 px-3 py-2 text-sm">
+                <button type="submit" class="btn-sketch bg-blue-300 hover:bg-blue-200 px-4 py-2 text-sm font-bold cursor-pointer shrink-0">
+                    Зберегти ТГ
+                </button>
+            </form>
+
+            <!-- Список користувачів -->
+            <div class="mt-5">
+                <h3 class="text-sm font-bold uppercase tracking-wide text-gray-700 mb-2.5">Користувачі</h3>
+                <div id="admin-users-list" class="space-y-2.5 max-h-[380px] overflow-y-auto pr-1"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Повідомлення-тост -->
+    <div id="toast" class="modal-hidden bg-gray-900 text-white text-sm font-semibold px-5 py-3 rounded-xl border-2 border-yellow-300 shadow-lg"></div>
+
+    <script type="module">
+        import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+        const SUPABASE_URL = "https://ahlzterxprnarqhkfgem.supabase.co";
+        const SUPABASE_KEY = "sb_publishable_FdbSmJ8foizceXY2cRg3lQ_3dDJvlWJ";
+        const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        const EMOJI_OPTIONS = ['😎', '🍒', '🛸', '🎧', '🔥', '🐱', '⚡', '🎨', '🍕', '👾', '🏀', '📚'];
+        const BG_OPTIONS = ['#fef08a', '#fecdd3', '#bae6fd', '#e9d5ff', '#bbf7d0', '#fed7aa'];
+        const OWNER_ADMIN_NICK = 'dynad';
+
+        let currentUser = null; // { uid, nick, isAdmin, banned }
+        let accounts = {}; // nickLower -> { uid, nick, passwordHash, isAdmin, banned }
+        let realClassmates = [];
+        let posts = [];
+        let telegramChannel = '';
+        let selectedEmoji = '😎';
+        let selectedStickerBg = '#fef08a';
+        let authMode = 'login';
+        let toastTimer = null;
+        let editingTargetUser = null;
+
+        function isCurrentUserAdmin() {
+            if (!currentUser) return false;
+            const key = currentUser.nick.toLowerCase();
+            return key === OWNER_ADMIN_NICK || Boolean(currentUser.isAdmin) || Boolean(accounts[key]?.isAdmin);
+        }
+
+        async function hashPassword(password) {
+            try {
+                if (window.crypto?.subtle) {
+                    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(password));
+                    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+                }
+            } catch (_) {}
+            let h = 0;
+            for (let i = 0; i < password.length; i++) {
+                h = ((h << 5) - h + password.charCodeAt(i)) | 0;
+            }
+            return 'fallback_' + h;
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.remove('modal-hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                el.classList.add('modal-hidden');
+            }, 3000);
+        }
+
+        window.openAuthModal = function () {
+            document.getElementById('auth-error').classList.add('modal-hidden');
+            document.getElementById('auth-modal').classList.remove('modal-hidden');
+        };
+
+        window.closeModal = function (id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.add('modal-hidden');
+        };
+
+        window.switchAuthTab = function (mode) {
+            authMode = mode;
+            const loginBtn = document.getElementById('tab-login');
+            const regBtn = document.getElementById('tab-register');
+            const submitBtn = document.getElementById('auth-submit-btn');
+            document.getElementById('auth-error').classList.add('modal-hidden');
+
+            if (mode === 'login') {
+                loginBtn.className = 'py-2 rounded-lg text-sm font-bold bg-yellow-300 border-2 border-gray-900 cursor-pointer';
+                regBtn.className = 'py-2 rounded-lg text-sm font-bold text-gray-700 hover:bg-white cursor-pointer';
+                submitBtn.textContent = 'Увійти';
+            } else {
+                regBtn.className = 'py-2 rounded-lg text-sm font-bold bg-yellow-300 border-2 border-gray-900 cursor-pointer';
+                loginBtn.className = 'py-2 rounded-lg text-sm font-bold text-gray-700 hover:bg-white cursor-pointer';
+                submitBtn.textContent = 'Створити сторінку';
+            }
+        };
+
+        function renderPickers() {
+            const emojiBox = document.getElementById('emoji-picker');
+            emojiBox.innerHTML = EMOJI_OPTIONS.map(em => `
+                <button type="button" onclick="window.selectEmoji('${em}')"
+                    class="w-9 h-9 rounded-lg border-2 text-lg flex items-center justify-center cursor-pointer transition ${selectedEmoji === em ? 'border-gray-900 bg-yellow-200 scale-110 shadow-sm' : 'border-gray-300 bg-white hover:border-gray-600'}">
+                    ${em}
+                </button>
+            `).join('');
+
+            const colorBox = document.getElementById('color-picker');
+            colorBox.innerHTML = BG_OPTIONS.map(col => `
+                <button type="button" onclick="window.selectStickerBg('${col}')"
+                    style="background-color:${col}"
+                    class="w-8 h-8 rounded-full border-2 cursor-pointer transition ${selectedStickerBg === col ? 'border-gray-900 scale-110 ring-2 ring-blue-500' : 'border-gray-400'}">
+                </button>
+            `).join('');
+        }
+
+        window.selectEmoji = function (em) {
+            selectedEmoji = em;
+            renderPickers();
+        };
+
+        window.selectStickerBg = function (col) {
+            selectedStickerBg = col;
+            renderPickers();
+        };
+
+        function updateAuthHeader() {
+            const container = document.getElementById('auth-controls');
+            const newPostBtn = document.getElementById('new-post-btn');
+            const adminBtn = document.getElementById('open-admin-btn');
+
+            if (!currentUser) {
+                newPostBtn.classList.add('modal-hidden');
+                adminBtn.classList.add('modal-hidden');
+                container.innerHTML = `
+                    <button id="open-auth-btn" onclick="window.openAuthModal()" class="btn-sketch bg-yellow-300 hover:bg-yellow-200 text-gray-900 font-bold px-5 py-2.5 text-sm sm:text-base cursor-pointer">
+                        ✍️ Зайти / Записатись
+                    </button>
+                `;
+                return;
+            }
+
+            newPostBtn.classList.remove('modal-hidden');
+            if (isCurrentUserAdmin()) {
+                adminBtn.classList.remove('modal-hidden');
+            } else {
+                adminBtn.classList.add('modal-hidden');
+            }
+
+            container.innerHTML = `
+                <span class="text-sm font-bold bg-white border-2 border-gray-900 rounded-xl px-3 py-2 shadow-[2px_2px_0px_#1f2937]">
+                    @${escapeHtml(currentUser.nick)}${isCurrentUserAdmin() ? ' 🛡️' : ''}
+                </span>
+                <button onclick="window.openEditProfileModal()" class="btn-sketch bg-blue-200 hover:bg-blue-100 text-gray-900 font-bold px-4 py-2 text-sm cursor-pointer">
+                    📝 Моя сторінка
+                </button>
+                <button onclick="window.logoutUser()" class="btn-sketch bg-red-100 hover:bg-red-200 text-gray-900 font-bold px-4 py-2 text-sm cursor-pointer">
+                    Вийти
+                </button>
+            `;
+        }
+
+        function renderTelegramLink() {
+            const link = document.getElementById('tg-channel-link');
+            const raw = (telegramChannel || '').trim();
+            if (!raw) {
+                link.textContent = 'ще не додано';
+                link.removeAttribute('href');
+                return;
+            }
+            const clean = raw.startsWith('@') ? `https://t.me/${raw.slice(1)}` : (raw.startsWith('http') ? raw : `https://${raw}`);
+            link.href = clean;
+            link.textContent = raw;
+        }
+
+        async function loadAllData() {
+            try {
+                const [accRes, cmRes, postRes, setRes] = await Promise.all([
+                    supabase.from('accounts').select('*'),
+                    supabase.from('classmates').select('*'),
+                    supabase.from('class_posts').select('*').order('created_at', { ascending: false }),
+                    supabase.from('class_settings').select('*').eq('id', 'main').maybeSingle()
+                ]);
+
+                if (!accRes.error && accRes.data) {
+                    const map = {};
+                    accRes.data.forEach(a => {
+                        map[String(a.nick).toLowerCase()] = {
+                            uid: a.id,
+                            nick: a.nick,
+                            passwordHash: a.password_hash,
+                            isAdmin: Boolean(a.is_admin),
+                            banned: Boolean(a.banned)
+                        };
+                    });
+                    accounts = map;
+                }
+
+                if (!cmRes.error && cmRes.data) {
+                    realClassmates = cmRes.data.map(c => ({
+                        id: c.id,
+                        nick: c.nick,
+                        name: c.name,
+                        nickname: c.nickname,
+                        emoji: c.emoji,
+                        stickerBg: c.sticker_bg,
+                        tilt: c.tilt,
+                        subject: c.subject,
+                        dislikedSubject: c.disliked_subject,
+                        hobbies: c.hobbies,
+                        vibe: c.vibe,
+                        bio: c.bio,
+                        wish: c.wish
+                    })).sort((a, b) => (a.name || '').localeCompare(b.name || '', 'uk'));
+                }
+
+                if (!postRes.error && postRes.data) {
+                    posts = postRes.data.map(p => ({
+                        id: p.id,
+                        authorUid: p.author_uid,
+                        authorNick: p.author_nick,
+                        text: p.text,
+                        photoUrl: p.photo_url,
+                        createdAt: p.created_at
+                    }));
+                }
+
+                if (!setRes.error && setRes.data) {
+                    telegramChannel = setRes.data.telegram_channel || '';
+                }
+
+                renderTelegramLink();
+                window.renderClassmates();
+                renderPostsFeed();
+                if (!document.getElementById('admin-modal').classList.contains('modal-hidden')) {
+                    renderAdminUsers();
+                }
+            } catch (err) {
+                console.warn('Помилка завантаження даних із Supabase:', err);
+            }
+        }
+
+        window.logoutUser = function () {
+            currentUser = null;
+            updateAuthHeader();
+            showToast('Ти вийшов із зошита');
+        };
+
+        window.openEditProfileModal = function (targetUser = null) {
+            if (!currentUser) {
+                window.openAuthModal();
+                return;
+            }
+            if (currentUser.banned && !isCurrentUserAdmin()) {
+                showToast('Твій акаунт заблоковано.');
+                return;
+            }
+            editingTargetUser = targetUser && isCurrentUserAdmin() ? targetUser : currentUser;
+            const mine = realClassmates.find(c => c.id === editingTargetUser.uid);
+            selectedEmoji = mine?.emoji || '😎';
+            selectedStickerBg = mine?.stickerBg || '#fef08a';
+            document.getElementById('prof-name').value = mine?.name || editingTargetUser.nick;
+            document.getElementById('prof-nickname').value = mine?.nickname || '';
+            document.getElementById('prof-subject').value = mine?.subject || '';
+            document.getElementById('prof-disliked').value = mine?.dislikedSubject || '';
+            document.getElementById('prof-hobbies').value = mine?.hobbies || '';
+            document.getElementById('prof-vibe').value = mine?.vibe || '';
+            document.getElementById('prof-bio').value = mine?.bio || '';
+            document.getElementById('prof-wish').value = mine?.wish || '';
+            renderPickers();
+            document.getElementById('edit-profile-modal').classList.remove('modal-hidden');
+        };
+
+        function renderPostsFeed() {
+            const feed = document.getElementById('posts-feed');
+            const empty = document.getElementById('posts-empty');
+            if (!feed || !empty) return;
+
+            if (!posts.length) {
+                feed.innerHTML = '';
+                empty.classList.remove('modal-hidden');
+                return;
+            }
+            empty.classList.add('modal-hidden');
+
+            feed.innerHTML = posts.map(p => {
+                const canDelete = currentUser && (currentUser.uid === p.authorUid || isCurrentUserAdmin());
+                const safePhoto = p.photoUrl && (p.photoUrl.startsWith('https://') || p.photoUrl.startsWith('http://') || p.photoUrl.startsWith('data:image/'))
+                    ? p.photoUrl
+                    : '';
+                return `
+                    <article class="note-card p-5 flex flex-col gap-3">
+                        <div class="tape"></div>
+                        <div class="flex items-center justify-between gap-2 mt-1">
+                            <span class="text-xs font-bold bg-yellow-100 border border-gray-900 rounded-full px-2.5 py-0.5">
+                                @${escapeHtml(p.authorNick || 'учень')}
+                            </span>
+                            ${canDelete ? `<button onclick="window.deletePost('${escapeHtml(p.id)}')" class="text-xs font-bold text-red-700 hover:underline cursor-pointer">Видалити</button>` : ''}
+                        </div>
+                        <p class="text-sm text-gray-800 whitespace-pre-line">${escapeHtml(p.text)}</p>
+                        ${safePhoto ? `<img src="${escapeHtml(safePhoto)}" alt="Фото з класу" onerror="this.style.display='none'" class="w-full max-h-72 object-cover rounded-xl border-2 border-gray-900">` : ''}
+                    </article>
+                `;
+            }).join('');
+        }
+
+        window.openPostModal = function () {
+            if (!currentUser) {
+                window.openAuthModal();
+                return;
+            }
+            if (currentUser.banned && !isCurrentUserAdmin()) {
+                showToast('Твій акаунт заблоковано.');
+                return;
+            }
+            document.getElementById('post-form').reset();
+            document.getElementById('post-modal').classList.remove('modal-hidden');
+        };
+
+        window.deletePost = async function (postId) {
+            if (!currentUser) return;
+            const target = posts.find(p => p.id === postId);
+            if (!target || (target.authorUid !== currentUser.uid && !isCurrentUserAdmin())) return;
+
+            const { error } = await supabase.from('class_posts').delete().eq('id', postId);
+            if (error) {
+                showToast('Не вдалося видалити пост: ' + error.message);
+                return;
+            }
+            posts = posts.filter(p => p.id !== postId);
+            renderPostsFeed();
+            showToast('Пост видалено');
+        };
+
+        document.getElementById('post-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUser) return;
+            const text = document.getElementById('post-text').value.trim();
+            if (!text) return;
+
+            let photoUrl = document.getElementById('post-photo-url').value.trim();
+            const fileInput = document.getElementById('post-photo-file');
+            if (!photoUrl && fileInput.files && fileInput.files[0]) {
+                const file = fileInput.files[0];
+                if (file.size > 650 * 1024) {
+                    showToast('Фото завелике (до 650 КБ) або встав посилання.');
+                    return;
+                }
+                photoUrl = await new Promise((resolve) => {
+                    const reader = new FileReader();
+                    reader.onload = () => resolve(String(reader.result || ''));
+                    reader.onerror = () => resolve('');
+                    reader.readAsDataURL(file);
+                });
+            }
+
+            const postItem = {
+                id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                author_uid: currentUser.uid,
+                author_nick: currentUser.nick,
+                text,
+                photo_url: photoUrl,
+                created_at: Date.now()
+            };
+
+            const { error } = await supabase.from('class_posts').insert([postItem]);
+            if (error) {
+                showToast('Помилка збереження поста: ' + error.message);
+                return;
+            }
+            window.closeModal('post-modal');
+            await loadAllData();
+            showToast('Пост додано на стіну класу!');
+        });
+
+        window.openAdminModal = function () {
+            if (!isCurrentUserAdmin()) {
+                showToast('Немає прав адміна.');
+                return;
+            }
+            document.getElementById('tg-input').value = telegramChannel;
+            renderAdminUsers();
+            document.getElementById('admin-modal').classList.remove('modal-hidden');
+        };
+
+        function renderAdminUsers() {
+            const box = document.getElementById('admin-users-list');
+            if (!box) return;
+            const list = Object.values(accounts);
+            if (!list.length) {
+                box.innerHTML = `<p class="text-sm text-gray-500">Зареєстрованих акаунтів поки немає.</p>`;
+                return;
+            }
+
+            box.innerHTML = list.map(acc => {
+                const key = acc.nick.toLowerCase();
+                const isOwner = key === OWNER_ADMIN_NICK;
+                const isAdm = isOwner || Boolean(acc.isAdmin);
+                const isBan = Boolean(acc.banned);
+
+                return `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white border-2 border-gray-900 rounded-xl p-3">
+                        <div>
+                            <p class="text-sm font-bold text-gray-900">
+                                @${escapeHtml(acc.nick)}
+                                ${isAdm ? `<span class="ml-1 text-xs bg-purple-200 px-2 py-0.5 rounded-full">адмін</span>` : ''}
+                                ${isBan ? `<span class="ml-1 text-xs bg-red-200 px-2 py-0.5 rounded-full">бан</span>` : ''}
+                            </p>
+                            <p class="text-xs text-gray-500">ID: ${escapeHtml(acc.uid)}</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <button onclick="window.adminOpenAccount('${escapeHtml(key)}')" class="btn-sketch bg-blue-100 hover:bg-blue-200 px-2.5 py-1 text-xs font-bold cursor-pointer">
+                                Відкрити сторінку
+                            </button>
+                            ${!isOwner ? `
+                                <button onclick="window.adminToggleAdmin('${escapeHtml(key)}')" class="btn-sketch bg-purple-100 hover:bg-purple-200 px-2.5 py-1 text-xs font-bold cursor-pointer">
+                                    ${isAdm ? 'Забрати адмінку' : 'Дати адмінку'}
+                                </button>
+                                <button onclick="window.adminToggleBan('${escapeHtml(key)}')" class="btn-sketch bg-red-100 hover:bg-red-200 px-2.5 py-1 text-xs font-bold cursor-pointer">
+                                    ${isBan ? 'Розбанити' : 'Забанити'}
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.adminToggleAdmin = async function (key) {
+            if (!isCurrentUserAdmin() || key === OWNER_ADMIN_NICK) return;
+            const acc = accounts[key];
+            if (!acc) return;
+            const next = !acc.isAdmin;
+            const { error } = await supabase.from('accounts').update({ is_admin: next }).eq('id', acc.uid);
+            if (error) {
+                showToast('Не вдалося змінити роль: ' + error.message);
+                return;
+            }
+            acc.isAdmin = next;
+            renderAdminUsers();
+            showToast(next ? `Видано адмінку @${acc.nick}` : `Знято адмінку з @${acc.nick}`);
+        };
+
+        window.adminToggleBan = async function (key) {
+            if (!isCurrentUserAdmin() || key === OWNER_ADMIN_NICK) return;
+            const acc = accounts[key];
+            if (!acc) return;
+            const next = !acc.banned;
+            const { error } = await supabase.from('accounts').update({ banned: next }).eq('id', acc.uid);
+            if (error) {
+                showToast('Не вдалося змінити бан: ' + error.message);
+                return;
+            }
+            acc.banned = next;
+            renderAdminUsers();
+            showToast(next ? `Забанено @${acc.nick}` : `Розбанено @${acc.nick}`);
+        };
+
+        window.adminOpenAccount = function (key) {
+            if (!isCurrentUserAdmin()) return;
+            const acc = accounts[key];
+            if (!acc) return;
+            window.closeModal('admin-modal');
+            window.openEditProfileModal({ uid: acc.uid, nick: acc.nick });
+        };
+
+        document.getElementById('tg-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!isCurrentUserAdmin()) return;
+            const nextTg = document.getElementById('tg-input').value.trim();
+            const { error } = await supabase.from('class_settings').upsert({ id: 'main', telegram_channel: nextTg });
+            if (error) {
+                showToast('Не вдалося зберегти ТГ-канал: ' + error.message);
+                return;
+            }
+            telegramChannel = nextTg;
+            renderTelegramLink();
+            showToast('Посилання на ТГ-канал оновлено!');
+        });
+
+        window.renderClassmates = function () {
+            const query = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+            const combined = [...realClassmates];
+            const filtered = !query
+                ? combined
+                : combined.filter(c =>
+                    [c.name, c.nickname, c.nick, c.subject, c.dislikedSubject, c.hobbies, c.vibe, c.bio]
+                        .some(val => String(val || '').toLowerCase().includes(query))
+                );
+
+            const badge = document.getElementById('count-badge');
+            const n = combined.length;
+            const word = n === 1 ? 'сторінка' : (n >= 2 && n <= 4 ? 'сторінки' : 'сторінок');
+            badge.textContent = `${n} ${word}`;
+
+            const grid = document.getElementById('cards-grid');
+            const empty = document.getElementById('empty-state');
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                empty.classList.remove('modal-hidden');
+                return;
+            }
+            empty.classList.add('modal-hidden');
+
+            grid.innerHTML = filtered.map((c, idx) => {
+                const tilt = c.tilt || (idx % 2 === 0 ? '-1.2deg' : '1.2deg');
+                return `
+                    <article onclick="window.openViewProfileModal('${escapeHtml(c.id)}')"
+                        style="transform: rotate(${tilt});"
+                        class="note-card p-5 cursor-pointer flex flex-col justify-between min-h-[210px]">
+                        <div class="tape"></div>
+                        <div>
+                            <div class="flex items-start gap-3 mt-1">
+                                <div style="background-color:${escapeHtml(c.stickerBg || '#fef08a')}"
+                                    class="w-12 h-12 rounded-xl border-2 border-gray-900 flex items-center justify-center text-2xl shrink-0 shadow-[2px_2px_0px_#1f2937]">
+                                    ${escapeHtml(c.emoji || '😎')}
+                                </div>
+                                <div class="min-w-0">
+                                    <h3 class="font-hand text-3xl font-bold leading-none text-gray-900 truncate">${escapeHtml(c.name)}</h3>
+                                    ${c.nickname ? `<p class="text-xs font-bold text-blue-700 mt-1 truncate">«${escapeHtml(c.nickname)}»</p>` : ''}
+                                </div>
+                            </div>
+
+                            <p class="text-sm text-gray-700 mt-3 line-clamp-2">
+                                ${escapeHtml(c.bio || 'Поки що без опису, але точно своя людина.')}
+                            </p>
+                        </div>
+
+                        <div class="mt-4 pt-3 border-t border-dashed border-gray-300 flex items-center justify-between gap-2 text-xs">
+                            <span class="font-semibold text-gray-800 truncate">
+                                ${c.subject ? `💚 ${escapeHtml(c.subject)}` : '📖 Учень класу'}
+                            </span>
+                            <span class="bg-green-200 text-gray-900 font-bold px-2 py-0.5 rounded-full shrink-0">свій</span>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        };
+
+        window.openViewProfileModal = function (id) {
+            const c = realClassmates.find(item => item.id === id);
+            if (!c) return;
+
+            const canEdit = currentUser && (currentUser.uid === c.id || isCurrentUserAdmin());
+            document.getElementById('view-profile-content').innerHTML = `
+                <div class="flex items-center gap-3 mt-1">
+                    <div style="background-color:${escapeHtml(c.stickerBg || '#fef08a')}"
+                        class="w-14 h-14 rounded-xl border-2 border-gray-900 flex items-center justify-center text-3xl shrink-0">
+                        ${escapeHtml(c.emoji || '😎')}
+                    </div>
+                    <div>
+                        <h2 class="font-hand text-4xl font-bold text-gray-900 leading-none">${escapeHtml(c.name)}</h2>
+                        ${c.nickname ? `<p class="text-sm font-bold text-blue-700 mt-1">«${escapeHtml(c.nickname)}»</p>` : ''}
+                    </div>
+                </div>
+                <div class="mt-4 space-y-2 text-sm text-gray-800">
+                    ${c.bio ? `<p><span class="font-bold">Про себе:</span> ${escapeHtml(c.bio)}</p>` : ''}
+                    ${c.subject ? `<p><span class="font-bold">💚 Улюблений урок:</span> ${escapeHtml(c.subject)}</p>` : ''}
+                    ${c.dislikedSubject ? `<p><span class="font-bold">😬 Нелюбимий урок:</span> ${escapeHtml(c.dislikedSubject)}</p>` : ''}
+                    ${c.hobbies ? `<p><span class="font-bold">🎯 Хобі:</span> ${escapeHtml(c.hobbies)}</p>` : ''}
+                    ${c.vibe ? `<p><span class="font-bold">🎵 Трек / мем дня:</span> ${escapeHtml(c.vibe)}</p>` : ''}
+                    ${c.wish ? `<p class="bg-yellow-100 border border-gray-900 rounded-xl p-3 mt-2"><span class="font-bold">✨ Побажання класу:</span> ${escapeHtml(c.wish)}</p>` : ''}
+                </div>
+                ${canEdit ? `
+                    <div class="mt-5 flex justify-end">
+                        <button onclick="window.closeModal('view-profile-modal'); window.openEditProfileModal({ uid: '${escapeHtml(c.id)}', nick: '${escapeHtml(c.nick || c.name)}' })"
+                            class="btn-sketch bg-blue-200 hover:bg-blue-100 px-4 py-2 text-sm font-bold cursor-pointer">
+                            ✏️ Редагувати
+                        </button>
+                    </div>
+                ` : ''}
+            `;
+            document.getElementById('view-profile-modal').classList.remove('modal-hidden');
+        };
+
+        document.getElementById('auth-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const rawNick = document.getElementById('auth-nick').value.trim();
+            const nick = rawNick.replace(/^@+/, '');
+            const password = document.getElementById('auth-password').value;
+            const errEl = document.getElementById('auth-error');
+            errEl.classList.add('modal-hidden');
+
+            if (nick.length < 2 || password.length < 4) {
+                errEl.textContent = 'Нік — від 2 символів, пароль — від 4.';
+                errEl.classList.remove('modal-hidden');
+                return;
+            }
+
+            const key = nick.toLowerCase();
+            const passwordHash = await hashPassword(password);
+
+            if (authMode === 'register') {
+                const { data: exists } = await supabase.from('accounts').select('id').eq('nick', key).maybeSingle();
+                if (exists) {
+                    errEl.textContent = 'Такий нік уже зайнятий. Спробуй увійти або вигадай інший.';
+                    errEl.classList.remove('modal-hidden');
+                    return;
+                }
+                const uid = 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+                const isAdmin = key === OWNER_ADMIN_NICK;
+                const { error } = await supabase.from('accounts').insert([{
+                    id: uid,
+                    nick: key,
+                    password_hash: passwordHash,
+                    is_admin: isAdmin,
+                    banned: false,
+                    created_at: Date.now()
+                }]);
+                if (error) {
+                    errEl.textContent = 'Помилка Supabase: ' + (error.message || JSON.stringify(error));
+                    errEl.classList.remove('modal-hidden');
+                    return;
+                }
+                accounts[key] = { uid, nick: key, passwordHash, isAdmin, banned: false };
+                currentUser = { uid, nick: key, isAdmin, banned: false };
+                window.closeModal('auth-modal');
+                updateAuthHeader();
+                showToast(`Привіт, @${key}! Заповни свою сторінку.`);
+                window.openEditProfileModal();
+            } else {
+                const { data, error: fetchErr } = await supabase.from('accounts').select('*').eq('nick', key).maybeSingle();
+                if (fetchErr) {
+                    errEl.textContent = 'Помилка Supabase: ' + (fetchErr.message || JSON.stringify(fetchErr));
+                    errEl.classList.remove('modal-hidden');
+                    return;
+                }
+                if (!data) {
+                    errEl.textContent = 'Не знайшли такого ніку. Якщо ти вперше — натисни «Створити сторінку».';
+                    errEl.classList.remove('modal-hidden');
+                    return;
+                }
+                if (data.banned) {
+                    errEl.textContent = 'Цей акаунт заблоковано адміністратором.';
+                    errEl.classList.remove('modal-hidden');
+                    return;
+                }
+                if (data.password_hash !== passwordHash) {
+                    errEl.textContent = 'Пароль не підходить.';
+                    errEl.classList.remove('modal-hidden');
+                    return;
+                }
+                const isAdmin = key === OWNER_ADMIN_NICK || Boolean(data.is_admin);
+                currentUser = { uid: data.id, nick: data.nick, isAdmin, banned: false };
+                window.closeModal('auth-modal');
+                updateAuthHeader();
+                showToast(`З поверненням, @${currentUser.nick}!`);
+            }
+        });
+
+        document.getElementById('profile-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUser) return;
+            const target = editingTargetUser && isCurrentUserAdmin() ? editingTargetUser : currentUser;
+            const name = document.getElementById('prof-name').value.trim();
+            if (!name) return;
+
+            const row = {
+                id: target.uid,
+                nick: target.nick,
+                name,
+                nickname: document.getElementById('prof-nickname').value.trim(),
+                emoji: selectedEmoji,
+                sticker_bg: selectedStickerBg,
+                tilt: (Math.random() * 3 - 1.5).toFixed(1) + 'deg',
+                subject: document.getElementById('prof-subject').value.trim(),
+                disliked_subject: document.getElementById('prof-disliked').value.trim(),
+                hobbies: document.getElementById('prof-hobbies').value.trim(),
+                vibe: document.getElementById('prof-vibe').value.trim(),
+                bio: document.getElementById('prof-bio').value.trim(),
+                wish: document.getElementById('prof-wish').value.trim()
+            };
+
+            const { error } = await supabase.from('classmates').upsert(row);
+            if (error) {
+                showToast('Не вдалося зберегти анкету: ' + error.message);
+                return;
+            }
+            editingTargetUser = null;
+            window.closeModal('edit-profile-modal');
+            await loadAllData();
+            showToast('Сторінку збережено для всього класу!');
+        });
+
+        updateAuthHeader();
+        renderTelegramLink();
+        loadAllData();
+    </script>
+</body>
+</html>
